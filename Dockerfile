@@ -19,7 +19,7 @@ RUN npm install --production
 # 3. 【核心优化】将浏览器下载和解压作为独立的一层。
 # 只要CAMOUFOX_URL不变，这一层就会被缓存。这层体积最大，缓存命中至关重要。
 ARG CAMOUFOX_URL
-RUN curl -sSL ${CAMOUFOX_URL} -o camoufox-linux.tar.gz && \
+# RUN curl -sSL ${CAMOUFOX_URL} -o camoufox-linux.tar.gz && \
     tar -xzf camoufox-linux.tar.gz && \
     rm camoufox-linux.tar.gz && \
     chmod +x /app/camoufox-linux/camoufox
@@ -27,6 +27,7 @@ RUN curl -sSL ${CAMOUFOX_URL} -o camoufox-linux.tar.gz && \
 # 4. 【核心优化】现在，才拷贝你经常变动的代码文件。
 # 这一步放在后面，确保你修改代码时，前面所有重量级的层都能利用缓存。
 COPY unified-server.js black-browser.js models.json ./
+COPY camoufox-linux /app/camoufox-linux
 
 # 5. [保持不变] 创建目录并设置权限。
 # 注意：chown应在拷贝文件后进行，确保所有文件权限正确。
